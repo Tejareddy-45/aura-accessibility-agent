@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aura - AI Accessibility Assistant Agent</title>
+  
+  <!-- Modern Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Lexend:wght@300;400;500;600;700&family=Outfit:wght@400;600;700&display=swap" rel="stylesheet">
+  
+  <!-- FontAwesome for Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- Application CSS -->
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="theme-default">
+  
+  <!-- SVG Colorblind Filters (applied via CSS) -->
+  <svg id="svg-colorblind-filters" style="display: none;" aria-hidden="true">
+    <defs>
+      <!-- Protanopia (Red-Blind) -->
+      <filter id="protanopia-filter">
+        <feColorMatrix type="matrix" values="0.567, 0.433, 0, 0, 0, 0.558, 0.442, 0, 0, 0, 0, 0.242, 0.758, 0, 0, 0, 0, 0, 1, 0" />
+      </filter>
+      <!-- Deuteranopia (Green-Blind) -->
+      <filter id="deuteranopia-filter">
+        <feColorMatrix type="matrix" values="0.625, 0.375, 0, 0, 0, 0.7, 0.3, 0, 0, 0, 0, 0.3, 0.7, 0, 0, 0, 0, 0, 1, 0" />
+      </filter>
+      <!-- Tritanopia (Blue-Blind) -->
+      <filter id="tritanopia-filter">
+        <feColorMatrix type="matrix" values="0.95, 0.05,  0, 0, 0, 0,  0.433, 0.567, 0, 0, 0,  0.475, 0.525, 0, 0, 0, 0,  0, 1, 0" />
+      </filter>
+    </defs>
+  </svg>
+
+  <!-- Skip to Content Link for keyboard accessibility -->
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <!-- Accessible Layout Grid -->
+  <div class="app-container">
+    
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" role="complementary" aria-label="Main Navigation Sidebar">
+      <div class="logo-area">
+        <div class="logo-icon" aria-hidden="true">
+          <i class="fa-solid fa-universal-access"></i>
+        </div>
+        <div class="logo-text">
+          <h1>Aura</h1>
+          <span>Accessibility Agent</span>
+        </div>
+      </div>
+
+      <!-- Quick Accessibility Toolbar inside sidebar for rapid scaling -->
+      <div class="sidebar-quick-settings" aria-label="Quick Settings">
+        <button id="quick-tts-btn" class="quick-btn" title="Toggle Screen Reader Mode (Hover elements to read)" aria-label="Toggle Screen Reader Mode">
+          <i class="fa-solid fa-volume-high"></i>
+        </button>
+        <button id="quick-font-dec" class="quick-btn" title="Decrease Font Size" aria-label="Decrease Font Size">
+          <i class="fa-solid fa-minus"></i>
+        </button>
+        <button id="quick-font-inc" class="quick-btn" title="Increase Font Size" aria-label="Increase Font Size">
+          <i class="fa-solid fa-plus"></i>
+        </button>
+        <button id="quick-theme-toggle" class="quick-btn" title="Cycle Contrast Themes" aria-label="Cycle Contrast Themes">
+          <i class="fa-solid fa-circle-half-stroke"></i>
+        </button>
+      </div>
+
+      <nav class="nav-menu" role="navigation" aria-label="Primary tabs">
+        <ul>
+          <li>
+            <button class="nav-tab active" data-tab="dashboard" aria-controls="tab-dashboard" aria-selected="true" id="nav-btn-dashboard">
+              <i class="fa-solid fa-chart-pie" aria-hidden="true"></i>
+              <span>Dashboard</span>
+            </button>
+          </li>
+          <li>
+            <button class="nav-tab" data-tab="speech" aria-controls="tab-speech" aria-selected="false" id="nav-btn-speech">
+              <i class="fa-solid fa-microphone-lines" aria-hidden="true"></i>
+              <span>Speech & Translate</span>
+            </button>
+          </li>
+          <li>
+            <button class="nav-tab" data-tab="vision" aria-controls="tab-vision" aria-selected="false" id="nav-btn-vision">
+              <i class="fa-solid fa-eye" aria-hidden="true"></i>
+              <span>Vision AI</span>
+            </button>
+          </li>
+          <li>
+            <button class="nav-tab" data-tab="auditor" aria-controls="tab-auditor" aria-selected="false" id="nav-btn-auditor">
+              <i class="fa-solid fa-shield-halved" aria-hidden="true"></i>
+              <span>Auditor</span>
+            </button>
+          </li>
+          <li>
+            <button class="nav-tab" data-tab="voice-control" aria-controls="tab-voice-control" aria-selected="false" id="nav-btn-voice-control">
+              <i class="fa-solid fa-gamepad" aria-hidden="true"></i>
+              <span>Voice Navigation</span>
+            </button>
+          </li>
+          <li>
+            <button class="nav-tab" data-tab="settings" aria-controls="tab-settings" aria-selected="false" id="nav-btn-settings">
+              <i class="fa-solid fa-sliders" aria-hidden="true"></i>
+              <span>Settings Profile</span>
+            </button>
+          </li>
+        </ul>
+      </nav>
+
+      <!-- Bottom Voice Indicator in Sidebar -->
+      <div class="sidebar-voice-status" id="sidebar-voice-indicator">
+        <span class="pulse-dot"></span>
+        <span class="status-text">Voice Navigator Idle</span>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main id="main-content" class="main-content" role="main" tabindex="-1">
+      
+      <!-- Top Alert Notification (Voice navigation feedback or general announcements) -->
+      <div id="toast-notification" class="toast hidden" role="status" aria-live="polite">
+        <i class="fa-solid fa-info-circle" aria-hidden="true"></i>
+        <span id="toast-text">Voice Command Detected</span>
+      </div>
+
+      <!-- Tab: Dashboard -->
+      <section id="tab-dashboard" class="tab-panel active" role="tabpanel" aria-labelledby="nav-btn-dashboard">
+        <header class="panel-header">
+          <h2>Accessibility Dashboard</h2>
+          <p>Welcome to Aura. Your unified voice, vision, and cognitive assistant.</p>
+        </header>
+
+        <div class="grid-layout">
+          <!-- Overview Card -->
+          <div class="card card-wide welcome-card">
+            <div class="welcome-text">
+              <h3>Aura Agent Active</h3>
+              <p>Control the app with your voice. Try saying: <strong>"open settings"</strong>, <strong>"go to translation"</strong>, or <strong>"enable dark mode"</strong>. Double tap <kbd>Alt</kbd> + <kbd>V</kbd> anytime to activate voice commands.</p>
+              <button id="activate-nav-voice" class="btn btn-primary btn-large">
+                <i class="fa-solid fa-microphone"></i> Start Voice Command Mode
+              </button>
+            </div>
+            <div class="welcome-graphic" aria-hidden="true">
+              <i class="fa-solid fa-brain-circuit"></i>
+            </div>
+          </div>
+
+          <!-- Feature Quick links -->
+          <div class="card feature-card clickable" data-target-tab="speech">
+            <div class="card-icon speech-bg"><i class="fa-solid fa-microphone-lines"></i></div>
+            <h3>Speech & Translate</h3>
+            <p>Live microphone-to-text transcribing and high-quality audio speech output. Translate across 13 languages instantly.</p>
+            <span class="card-link">Launch Module <i class="fa-solid fa-arrow-right"></i></span>
+          </div>
+
+          <div class="card feature-card clickable" data-target-tab="vision">
+            <div class="card-icon vision-bg"><i class="fa-solid fa-eye"></i></div>
+            <h3>Vision AI Description</h3>
+            <p>Take photo snapshots or upload files. Aura describes images aloud, identifying colors, layout, and texts.</p>
+            <span class="card-link">Launch Module <i class="fa-solid fa-arrow-right"></i></span>
+          </div>
+
+          <div class="card feature-card clickable" data-target-tab="auditor">
+            <div class="card-icon audit-bg"><i class="fa-solid fa-shield-halved"></i></div>
+            <h3>Code Accessibility Auditor</h3>
+            <p>Audit HTML codes or site structures. Detects missing labels, lack of contrast, alt texts violations, and gives recommendations.</p>
+            <span class="card-link">Launch Module <i class="fa-solid fa-arrow-right"></i></span>
+          </div>
+
+          <div class="card feature-card clickable" data-target-tab="settings">
+            <div class="card-icon settings-bg"><i class="fa-solid fa-sliders"></i></div>
+            <h3>Personalized Profile</h3>
+            <p>Adjust line spacing, dyslexic fonts, colorblind screen filters, and voice reading speeds. Replicate setups on other devices.</p>
+            <span class="card-link">Launch Module <i class="fa-solid fa-arrow-right"></i></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab: Speech & Translate -->
+      <section id="tab-speech" class="tab-panel" role="tabpanel" aria-labelledby="nav-btn-speech" hidden>
+        <header class="panel-header">
+          <h2>Speech Assistant & Translator</h2>
+          <p>Convert spoken voice to text in real-time, translate to other languages, and read translations out loud.</p>
+        </header>
+
+        <div class="dual-columns">
+          <!-- Speech Input Area -->
+          <div class="card card-flex">
+            <div class="card-header-actions">
+              <h3><i class="fa-solid fa-microphone" aria-hidden="true"></i> Live Transcription</h3>
+              <div class="badge-status" id="mic-status">Ready</div>
+            </div>
+            
+            <div class="control-row">
+              <label for="stt-source-lang">Spoken Language:</label>
+              <select id="stt-source-lang" class="input-select">
+                <option value="en-US">English (United States)</option>
+                <option value="es-ES">Spanish (Spain)</option>
+                <option value="fr-FR">French (France)</option>
+                <option value="de-DE">German (Germany)</option>
+                <option value="zh-CN">Chinese (Simplified)</option>
+                <option value="ja-JP">Japanese (Japan)</option>
+                <option value="hi-IN">Hindi (India)</option>
+                <option value="ar-SA">Arabic (Saudi Arabia)</option>
+                <option value="pt-BR">Portuguese (Brazil)</option>
+                <option value="ru-RU">Russian (Russia)</option>
+                <option value="it-IT">Italian (Italy)</option>
+                <option value="ko-KR">Korean (South Korea)</option>
+                <option value="te-IN">Telugu (India)</option>
+              </select>
+            </div>
+
+            <!-- Visual wave during active voice -->
+            <div class="voice-visualizer hidden" id="stt-visualizer">
+              <div class="wave-bar"></div>
+              <div class="wave-bar"></div>
+              <div class="wave-bar"></div>
+              <div class="wave-bar"></div>
+              <div class="wave-bar"></div>
+              <div class="wave-bar"></div>
+              <div class="wave-bar"></div>
+              <div class="wave-bar"></div>
+            </div>
+
+            <textarea id="stt-output" class="text-area-output" placeholder="Your spoken text will transcribe here in real-time, or you can type directly..." aria-label="Transcription text area"></textarea>
+
+            <div class="button-row">
+              <button id="toggle-stt-btn" class="btn btn-success">
+                <i class="fa-solid fa-microphone"></i> Start Transcribing
+              </button>
+              <button id="clear-stt-btn" class="btn btn-outline">
+                <i class="fa-solid fa-trash"></i> Clear Text
+              </button>
+              <button id="speak-stt-btn" class="btn btn-info" aria-label="Read original text out loud">
+                <i class="fa-solid fa-volume-high"></i> Speak Text
+              </button>
+            </div>
+          </div>
+
+          <!-- Translation & TTS Area -->
+          <div class="card card-flex">
+            <div class="card-header-actions">
+              <h3><i class="fa-solid fa-language" aria-hidden="true"></i> Smart Translation</h3>
+              <button id="translate-btn" class="btn btn-primary">
+                <i class="fa-solid fa-rotate"></i> Translate
+              </button>
+            </div>
+
+            <div class="control-row">
+              <label for="translate-target-lang">Translate To:</label>
+              <select id="translate-target-lang" class="input-select">
+                <option value="es">Spanish (Español)</option>
+                <option value="en">English</option>
+                <option value="fr">French (Français)</option>
+                <option value="de">German (Deutsch)</option>
+                <option value="zh">Chinese (中文)</option>
+                <option value="ja">Japanese (日本語)</option>
+                <option value="hi">Hindi (हिन्दी)</option>
+                <option value="ar">Arabic (العربية)</option>
+                <option value="pt">Portuguese (Português)</option>
+                <option value="ru">Russian (Русский)</option>
+                <option value="it">Italian (Italiano)</option>
+                <option value="ko">Korean (한국어)</option>
+                <option value="te">Telugu (తెలుగు)</option>
+              </select>
+            </div>
+
+            <textarea id="translation-output" class="text-area-output" placeholder="Translated text will appear here..." readonly aria-label="Translation output area"></textarea>
+
+            <div class="button-row">
+              <button id="speak-translation-btn" class="btn btn-info" aria-label="Read translation text out loud">
+                <i class="fa-solid fa-volume-high"></i> Read Translation
+              </button>
+              <button id="copy-translation-btn" class="btn btn-outline" aria-label="Copy translation to clipboard">
+                <i class="fa-solid fa-copy"></i> Copy Output
+              </button>
+            </div>
+
+            <div class="audio-controls-box">
+              <h4>Audio Settings</h4>
+              <div class="form-group-inline">
+                <label for="tts-voice">System Voice:</label>
+                <div class="input-row">
+                  <select id="tts-voice" class="input-select" aria-label="Select screen reader voice"></select>
+                  <button id="test-tts-btn" class="btn btn-outline btn-compact" title="Test Voice Output" aria-label="Test selected voice">
+                    <i class="fa-solid fa-volume-high"></i> Test Voice
+                  </button>
+                </div>
+              </div>
+              <div class="slider-row">
+                <div class="slider-group">
+                  <label for="tts-speed">Speed (<span id="speed-val">1.0</span>x):</label>
+                  <input type="range" id="tts-speed" min="0.5" max="2" step="0.1" value="1.0">
+                </div>
+                <div class="slider-group">
+                  <label for="tts-pitch">Pitch (<span id="pitch-val">1.0</span>):</label>
+                  <input type="range" id="tts-pitch" min="0.5" max="1.5" step="0.1" value="1.0">
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab: Vision AI -->
+      <section id="tab-vision" class="tab-panel" role="tabpanel" aria-labelledby="nav-btn-vision" hidden>
+        <header class="panel-header">
+          <h2>AI Vision & Image Describer</h2>
+          <p>Provide images or capture raw feeds to receive structured, fully-accessible descriptions of the environment.</p>
+        </header>
+
+        <div class="dual-columns">
+          <!-- Capture / Upload Area -->
+          <div class="card card-flex">
+            <h3><i class="fa-solid fa-image" aria-hidden="true"></i> Image Source</h3>
+            
+            <div class="tab-sub-selector" role="tablist" aria-label="Image Import Method">
+              <button id="subtab-upload-btn" class="subtab-btn active" role="tab" aria-selected="true" aria-controls="vision-upload-pane">
+                <i class="fa-solid fa-file-arrow-up"></i> Upload Image
+              </button>
+              <button id="subtab-camera-btn" class="subtab-btn" role="tab" aria-selected="false" aria-controls="vision-camera-pane">
+                <i class="fa-solid fa-camera"></i> Live Camera
+              </button>
+            </div>
+
+            <!-- Upload Pane -->
+            <div id="vision-upload-pane" class="vision-pane active">
+              <div id="drop-zone" class="drop-zone">
+                <i class="fa-solid fa-cloud-arrow-up drop-icon" aria-hidden="true"></i>
+                <p>Drag & drop image files here, or click to choose from system files</p>
+                <span>Supports PNG, JPG, JPEG, WEBP</span>
+                <input type="file" id="image-file-input" accept="image/*" class="hidden-input" aria-label="Upload an image to describe">
+              </div>
+            </div>
+
+            <!-- Camera Pane -->
+            <div id="vision-camera-pane" class="vision-pane">
+              <div class="camera-stream-box">
+                <video id="camera-feed" class="camera-video hidden" autoplay playsinline muted></video>
+                <div id="camera-placeholder" class="camera-placeholder">
+                  <i class="fa-solid fa-video-slash"></i>
+                  <p>Camera feed deactivated. Click "Turn on Camera" below.</p>
+                </div>
+              </div>
+              <div class="button-row justify-center">
+                <button id="toggle-camera-btn" class="btn btn-outline">
+                  <i class="fa-solid fa-power-off"></i> Turn on Camera
+                </button>
+                <button id="capture-snapshot-btn" class="btn btn-success" disabled>
+                  <i class="fa-solid fa-camera-retro"></i> Capture Snapshot
+                </button>
+              </div>
+            </div>
+
+            <!-- Common Preview Screen -->
+            <div id="image-preview-container" class="image-preview-box hidden">
+              <h4>Selected Image Preview:</h4>
+              <div class="preview-wrapper">
+                <img id="preview-image" src="" alt="Image waiting for description analysis">
+                <button id="remove-preview-btn" class="remove-btn" title="Clear Image" aria-label="Clear selected image">
+                  <i class="fa-solid fa-xmark"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="button-row">
+              <button id="analyze-image-btn" class="btn btn-primary btn-wide" disabled>
+                <i class="fa-solid fa-wand-magic-sparkles"></i> Generate AI Description
+              </button>
+            </div>
+          </div>
+
+          <!-- Description Output Area -->
+          <div class="card card-flex">
+            <h3><i class="fa-solid fa-file-signature" aria-hidden="true"></i> Visual Breakdown</h3>
+
+            <div id="vision-status" class="vision-status-bar hidden" role="status">
+              <i class="fa-solid fa-circle-notch fa-spin"></i> Processing image...
+            </div>
+
+            <div class="analysis-results">
+              <div class="meta-section">
+                <strong>Accessibility ALT Text Suggestion:</strong>
+                <p id="vision-alt-suggest" class="alt-box">No image analyzed yet.</p>
+              </div>
+
+              <div class="description-section">
+                <strong>Detailed Visual Scene:</strong>
+                <div id="vision-desc-body" class="scene-box">
+                  <p class="placeholder-text">Please upload or capture an image on the left, then click <em>"Generate AI Description"</em>. If you configure a Gemini API key in Settings, this will perform an interactive, detailed analysis of colors, textures, and items.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="button-row">
+              <button id="speak-desc-btn" class="btn btn-info" disabled>
+                <i class="fa-solid fa-volume-high"></i> Read Description Aloud
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab: Accessibility Auditor -->
+      <section id="tab-auditor" class="tab-panel" role="tabpanel" aria-labelledby="nav-btn-auditor" hidden>
+        <header class="panel-header">
+          <h2>Code Accessibility Auditor</h2>
+          <p>Evaluate your HTML, widgets, or full sites against Web Content Accessibility Guidelines (WCAG 2.1) parameters.</p>
+        </header>
+
+        <div class="dual-columns">
+          <!-- Input Area -->
+          <div class="card card-flex">
+            <h3><i class="fa-solid fa-code" aria-hidden="true"></i> HTML Source for Auditing</h3>
+            <p class="instruction-text">Paste code snippets below. The engine detects validation errors and details correct alternatives.</p>
+            
+            <textarea id="auditor-code-input" class="code-editor-area" placeholder="<!-- Paste your HTML snippet here to audit -->
+<div class='nav'>
+  <img src='logo.png'>
+  <a href='#' onclick='navigate()'>Click here</a>
+  <input type='text' placeholder='Search...'>
+  <button>Go</button>
+</div>" aria-label="HTML code entry box"></textarea>
+
+            <div class="button-row">
+              <button id="run-audit-btn" class="btn btn-primary btn-wide">
+                <i class="fa-solid fa-circle-check"></i> Analyze Layout Accessibility
+              </button>
+            </div>
+          </div>
+
+          <!-- Auditor Results Area -->
+          <div class="card card-flex">
+            <h3><i class="fa-solid fa-clipboard-list" aria-hidden="true"></i> Verification Report</h3>
+            
+            <div id="audit-results-container" class="audit-results-wrapper">
+              <!-- Default state -->
+              <div id="audit-empty-state" class="audit-empty">
+                <i class="fa-solid fa-file-shield"></i>
+                <p>No audits conducted. Load HTML and hit analyze.</p>
+              </div>
+
+              <!-- Realized state -->
+              <div id="audit-results-data" class="hidden">
+                <div class="score-circle-container">
+                  <div class="gauge-ring">
+                    <svg width="120" height="120" viewBox="0 0 120 120">
+                      <circle cx="60" cy="60" r="50" class="gauge-bg" />
+                      <circle cx="60" cy="60" r="50" class="gauge-fill" id="audit-score-fill" stroke-dasharray="314" stroke-dashoffset="314" />
+                    </svg>
+                    <div class="gauge-text">
+                      <span id="audit-score-num">100</span>
+                      <small>Score</small>
+                    </div>
+                  </div>
+                  <div class="score-summary">
+                    <h4 id="audit-rating-title">Excellent Score</h4>
+                    <p id="audit-summary-text">Your layout matches standards.</p>
+                  </div>
+                </div>
+
+                <div class="issues-list-container">
+                  <div class="issues-counters">
+                    <span class="badge badge-error"><i class="fa-solid fa-circle-xmark"></i> Errors: <strong id="count-errors">0</strong></span>
+                    <span class="badge badge-warning"><i class="fa-solid fa-triangle-exclamation"></i> Warnings: <strong id="count-warnings">0</strong></span>
+                    <span class="badge badge-success"><i class="fa-solid fa-circle-check"></i> Passed: <strong id="count-passes">0</strong></span>
+                  </div>
+
+                  <h4>Detected Issues:</h4>
+                  <div id="audit-list" class="audit-list"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab: Voice Navigation -->
+      <section id="tab-voice-control" class="tab-panel" role="tabpanel" aria-labelledby="nav-btn-voice-control" hidden>
+        <header class="panel-header">
+          <h2>Voice Navigation & Controls</h2>
+          <p>Activate the ambient voice command agent to guide your session completely hands-free.</p>
+        </header>
+
+        <div class="grid-layout">
+          <!-- Voice Panel -->
+          <div class="card card-wide">
+            <div class="voice-center">
+              <div class="voice-mic-main" id="main-mic-control" aria-label="Activate voice controls" role="button" tabindex="0">
+                <div class="mic-ripple"></div>
+                <div class="mic-inner">
+                  <i class="fa-solid fa-microphone-lines"></i>
+                </div>
+              </div>
+              <h3 id="main-voice-label">Voice Agent Inactive</h3>
+              <p id="main-voice-subtitle">Click the microphone to start listening for control commands</p>
+
+              <!-- Live text buffer -->
+              <div class="voice-transcribe-box" id="command-transcribe-box">
+                <span class="pulse-indicator hidden" id="voice-listen-pulse"></span>
+                <p id="command-realtime-text">"Click mic and try saying 'Go to Settings'..."</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Command cheat sheet -->
+          <div class="card card-wide">
+            <h3><i class="fa-solid fa-circle-info"></i> Supported Command Directory</h3>
+            <p>You can speak these phrases anytime when Voice Mode is active:</p>
+            <div class="command-grid">
+              <div class="command-item">
+                <span class="command-phrase">"go to translation" / "open speech"</span>
+                <span class="command-action">Navigates to Speech & Translate tab</span>
+              </div>
+              <div class="command-item">
+                <span class="command-phrase">"go to settings" / "open settings"</span>
+                <span class="command-action">Navigates to Settings tab</span>
+              </div>
+              <div class="command-item">
+                <span class="command-phrase">"go to vision" / "open vision"</span>
+                <span class="command-action">Navigates to Vision AI tab</span>
+              </div>
+              <div class="command-item">
+                <span class="command-phrase">"go to auditor" / "open auditor"</span>
+                <span class="command-action">Navigates to Code Auditor tab</span>
+              </div>
+              <div class="command-item">
+                <span class="command-phrase">"enable dark mode" / "enable light mode"</span>
+                <span class="command-action">Toggles visual contrast themes</span>
+              </div>
+              <div class="command-item">
+                <span class="command-phrase">"increase font" / "decrease font"</span>
+                <span class="command-action">Scales font sizes up or down</span>
+              </div>
+              <div class="command-item">
+                <span class="command-phrase">"read page" / "speak page"</span>
+                <span class="command-action">Reads current section summary aloud</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab: Settings Profile -->
+      <section id="tab-settings" class="tab-panel" role="tabpanel" aria-labelledby="nav-btn-settings" hidden>
+        <header class="panel-header">
+          <h2>Personalized Accessibility Profile</h2>
+          <p>Customize typography scaling, color contrast filters, and voice speeds. Settings are preserved automatically.</p>
+        </header>
+
+        <div class="dual-columns">
+          <!-- Local Configuration Settings -->
+          <div class="card card-flex">
+            <h3><i class="fa-solid fa-sliders" aria-hidden="true"></i> Personalization Panel</h3>
+
+            <div class="settings-form">
+              <!-- Theme selection -->
+              <div class="settings-group">
+                <label for="settings-theme">Color Theme / Contrast:</label>
+                <select id="settings-theme" class="input-select">
+                  <option value="theme-default">Default Premium Dark</option>
+                  <option value="theme-light">Sleek Light Mode</option>
+                  <option value="theme-high-contrast-dark">High Contrast Dark (Black & Yellow)</option>
+                  <option value="theme-high-contrast-light">High Contrast Light (White & Black)</option>
+                </select>
+              </div>
+
+              <!-- Colorblind selection -->
+              <div class="settings-group">
+                <label for="settings-colorblind">Colorblind Assist Overlay:</label>
+                <select id="settings-colorblind" class="input-select">
+                  <option value="none">None</option>
+                  <option value="protanopia">Protanopia (Red-Blind Filter)</option>
+                  <option value="deuteranopia">Deuteranopia (Green-Blind Filter)</option>
+                  <option value="tritanopia">Tritanopia (Blue-Blind Filter)</option>
+                </select>
+              </div>
+
+              <!-- Scale factor -->
+              <div class="settings-group">
+                <label for="settings-font-scale">Typography Sizing (<span id="font-scale-num">1.0</span>x):</label>
+                <input type="range" id="settings-font-scale" min="0.8" max="2.0" step="0.1" value="1.0" class="input-slider">
+              </div>
+
+              <!-- OpenDyslexic / Lexend font toggle -->
+              <div class="settings-group checkbox-group">
+                <input type="checkbox" id="settings-lexend-font" class="input-checkbox">
+                <label for="settings-lexend-font">Enable Lexend Font (Optimized for Readability & Dyslexia)</label>
+              </div>
+
+              <hr class="separator">
+
+              <!-- Gemini API Settings -->
+              <div class="settings-group">
+                <label for="settings-gemini-key">Gemini API Key (saved locally):</label>
+                <div class="password-input-row">
+                  <input type="password" id="settings-gemini-key" class="input-text" placeholder="Enter Gemini API key for visual description and translation">
+                  <button id="toggle-key-visibility" class="btn btn-outline" title="Show/Hide API Key" aria-label="Show or hide API key text">
+                    <i class="fa-solid fa-eye"></i>
+                  </button>
+                </div>
+                <small class="help-text">An API key is required for real-time generative image description. Keys are only used client-side and are not sent to any secondary backend.</small>
+              </div>
+            </div>
+          </div>
+
+          <!-- Multi-Device Sync Card -->
+          <div class="card card-flex">
+            <h3><i class="fa-solid fa-shuffle" aria-hidden="true"></i> Multi-Device Sync Profile</h3>
+            <p>Export your settings to other machines instantly without reconfiguring profiles manually.</p>
+
+            <div class="sync-box">
+              <div class="sync-row">
+                <button id="generate-sync-btn" class="btn btn-success">Generate Sync Code</button>
+                <div class="sync-code-output hidden" id="sync-code-display">
+                  <span id="sync-code-val">ACC-XYZ78</span>
+                  <button id="copy-sync-code-btn" class="btn btn-outline btn-compact" title="Copy code" aria-label="Copy sync code">
+                    <i class="fa-solid fa-copy"></i>
+                  </button>
+                </div>
+              </div>
+
+              <hr class="separator">
+
+              <div class="sync-input-area">
+                <label for="sync-code-input">Apply Settings Sync Code:</label>
+                <div class="input-row">
+                  <input type="text" id="sync-code-input" class="input-text" placeholder="Paste Sync Code (e.g., ACC-1A2B3C...)">
+                  <button id="apply-sync-btn" class="btn btn-primary">Apply Sync</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Clear local storage settings -->
+            <div class="button-row margin-top-auto">
+              <button id="reset-settings-btn" class="btn btn-danger btn-wide">
+                <i class="fa-solid fa-trash-can"></i> Restore Default Settings
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Main scripts -->
+  <script src="js/settings.js"></script>
+  <script src="js/speech.js"></script>
+  <script src="js/translation.js"></script>
+  <script src="js/vision.js"></script>
+  <script src="js/auditor.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
